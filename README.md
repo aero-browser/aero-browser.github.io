@@ -18,18 +18,16 @@ Append `?assets=1` to show the hero media ID, capture description, and recommend
 - The supplied Aero globe artwork is copied to `public/aero/media/images/aero-globe.png` and referenced from the central manifest.
 - The real Aero font file was not included in the available assets. The stylesheet asks for the `Aero` family first and falls back to the system display face. When the licensed Aero font file is available, place it in `public/aero/fonts/` and add a local `@font-face` declaration in `app/globals.css`.
 - The hero wordmark and icon use a shared fixed grid and line box, with an em-scaled optical adjustment for consistent alignment across responsive sizes and font fallbacks.
-- `public/aero/media/images/hero-browser-before.png` and `hero-browser-after.png` are the supplied comparison screenshots. They are shown at the same size without a surrounding frame or cropping, with a draggable divider. Replace either file and update the `hero-browser-media` manifest entry as needed.
+- The hero uses `public/aero/media/videos/hero-browser-video.mp4` with a full-resolution poster at `public/aero/media/posters/hero-browser-poster.jpg`. Both preserve the supplied clip's 2856 x 2166 frame size and aspect ratio.
 
 ## Hero media
 
-`lib/media.ts` is the media manifest. `hero-browser-media` supports:
+`lib/media.ts` is the media manifest. `hero-browser-media` currently uses:
 
-- Before/after comparison: place `hero-browser-before.png` and `hero-browser-after.png` in `public/aero/media/images/`, set their `comparison.before.src` and `comparison.after.src` manifest entries, and set `type` to `"comparison"`. The divider supports mouse, touch, and keyboard input.
-- Single screenshot: place `hero-browser-screenshot.png` in `public/aero/media/images/`, then set the manifest `type` to `"image"`, `src` to `"/aero/media/images/hero-browser-screenshot.png"`, and `status` to `"ready"`.
-- Video: place `hero-browser-video.mp4` in `public/aero/media/videos/` and `hero-browser-poster.jpg` in `public/aero/media/posters/`, then set `type` to `"video"`, the matching `src` and `poster` paths, and `status` to `"ready"`.
+- Video: H.264 MP4, 2856 x 2166, 25 fps, 6.28 seconds. It is muted, inline, autoplaying, and looping; an `IntersectionObserver` loads it only when visible and pauses it outside the viewport. Reduced-motion users see the 2856 x 2166 poster instead. Replace the video/poster files and update the manifest paths and capture details together.
+- Single screenshot fallback: set the manifest `type` to `"image"`, point `src` at an image in `public/aero/media/images/`, and set `status` to `"ready"`.
 
-The UI consumes the manifest, not hardcoded media paths. Video is muted, inline, looping, and uses a poster. Reduced-motion users see a still frame.
-The hero image tilts and shifts slightly with mouse movement anywhere in the viewport. Touch and reduced-motion users see it in a static state.
+The UI consumes the manifest, not hardcoded media paths. The hero video keeps its native frame dimensions and is displayed without cropping. The hero tilts and shifts more noticeably with mouse movement anywhere in the viewport. Touch and reduced-motion users see a static poster.
 
 ## Interactive dot grid
 
@@ -60,6 +58,6 @@ The existing table stores email, operating system, consent, source, and a databa
 - [ ] Touch/reduced motion: static grid and no pointer parallax
 - [ ] Keyboard and screen reader access to waitlist fields, validation, and confirmation
 - [ ] `?assets=1` shows the hero asset details; default mode hides inspection labels
-- [ ] Before/after comparison works with mouse, touch, and keyboard; image replacement is configured in the manifest
-- [ ] Single screenshot and muted video/poster replacement via the manifest
+- [ ] Hero video stays at 2856 x 2166, loops silently, pauses outside the viewport, and uses its poster for reduced motion
+- [ ] Video and poster replacement is configured through the central manifest
 - [ ] Supabase migration/RLS: anon insert succeeds; anon select is denied

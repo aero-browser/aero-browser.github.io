@@ -4,20 +4,15 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { heroBrowserMedia } from "../lib/media";
 
 export default function MediaSlot() {
   const frameRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const comparisonRef = useRef<HTMLDivElement>(null);
-  const isDraggingComparison = useRef(false);
   const [assetsMode, setAssetsMode] = useState(false);
   const [reducedMotion, setReducedMotion] = useState<boolean | null>(null);
-  const [comparisonPosition, setComparisonPosition] = useState(50);
+  const [isInView, setIsInView] = useState(false);
 
   useEffect(() => {
     setAssetsMode(new URLSearchParams(window.location.search).get("assets") === "1");
@@ -29,17 +24,29 @@ export default function MediaSlot() {
   }, []);
 
   const media = heroBrowserMedia;
-  const hasSource =
-    media.status === "ready" &&
-    (media.type === "comparison" ? media.comparison !== null : Boolean(media.src));
-  const comparisonStyle: CSSProperties & { "--comparison-position": string } = {
-    "--comparison-position": `${comparisonPosition}%`,
-  };
+  const hasSource = media.status === "ready" && Boolean(media.src);
+
+  useEffect(() => {
+    if (media.type !== "video") return;
+    const frame = frameRef.current;
+    if (!frame) return;
+
+    if (!("IntersectionObserver" in window)) {
+      setIsInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsInView(entry.isIntersecting);
+    }, { threshold: 0.1 });
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [media.type]);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (reducedMotion === false) {
+    if (reducedMotion === false && isInView) {
       void video.play().catch((error: unknown) => {
         if (error instanceof DOMException && (error.name === "AbortError" || error.name === "NotAllowedError")) return;
         console.error(`Unable to play "${media.id}".`, error);
@@ -47,59 +54,7 @@ export default function MediaSlot() {
     } else {
       video.pause();
     }
-  }, [media.id, reducedMotion]);
-
-  const updateComparisonPosition = (clientX: number) => {
-    const slider = comparisonRef.current;
-    if (!slider) return;
-    const bounds = slider.getBoundingClientRect();
-    if (bounds.width === 0) return;
-    const position = ((clientX - bounds.left) / bounds.width) * 100;
-    setComparisonPosition(Math.max(0, Math.min(100, position)));
-  };
-
-  const handleComparisonPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    isDraggingComparison.current = true;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    updateComparisonPosition(event.clientX);
-  };
-
-  const handleComparisonPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (isDraggingComparison.current) updateComparisonPosition(event.clientX);
-  };
-
-  const handleComparisonKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = event.shiftKey ? 10 : 2;
-    let position: number | null = null;
-    switch (event.key) {
-      case "ArrowLeft":
-      case "ArrowDown":
-        position = comparisonPosition - step;
-        break;
-      case "ArrowRight":
-      case "ArrowUp":
-        position = comparisonPosition + step;
-        break;
-      case "PageDown":
-        position = comparisonPosition - 10;
-        break;
-      case "PageUp":
-        position = comparisonPosition + 10;
-        break;
-      case "Home":
-        position = 0;
-        break;
-      case "End":
-        position = 100;
-        break;
-    }
-
-    if (position !== null) {
-      event.preventDefault();
-      setComparisonPosition(Math.max(0, Math.min(100, position)));
-    }
-  };
+  }, [media.id, reducedMotion, isInView]);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -119,11 +74,11 @@ export default function MediaSlot() {
       // Viewport-relative input makes the browser respond as part of the full scene, not only on hover.
       const x = Math.max(-1, Math.min(1, (event.clientX / window.innerWidth - 0.5) * 2));
       const y = Math.max(-1, Math.min(1, (event.clientY / window.innerHeight - 0.5) * 2));
-      frame.style.setProperty("--media-tilt-x", `${-y * 2.2}deg`);
-      frame.style.setProperty("--media-tilt-y", `${x * 2.2}deg`);
-      frame.style.setProperty("--media-shift-x", `${x * 4}px`);
-      frame.style.setProperty("--media-shift-y", `${y * 4}px`);
-      frame.style.setProperty("--media-scale", "1.012");
+      frame.style.setProperty("--media-tilt-x", `${-y * 4.2}deg`);
+      frame.style.setProperty("--media-tilt-y", `${x * 4.2}deg`);
+      frame.style.setProperty("--media-shift-x", `${x * 5}px`);
+      frame.style.setProperty("--media-shift-y", `${y * 5}px`);
+      frame.style.setProperty("--media-scale", "1.018");
     };
 
     const onPointerOut = (event: PointerEvent) => {
@@ -152,61 +107,19 @@ export default function MediaSlot() {
         <video
           ref={videoRef}
           className="hero-media-content"
-          src={media.src ?? undefined}
+          src={isInView && reducedMotion === false ? media.src ?? undefined : undefined}
           poster={media.poster ?? undefined}
+          autoPlay
           muted
           loop
           playsInline
-          preload={reducedMotion === false ? "metadata" : "none"}
+          preload={isInView && reducedMotion === false ? "metadata" : "none"}
           aria-label={media.capture}
         />
       )}
       {hasSource && media.type === "image" && (
         // eslint-disable-next-line @next/next/no-img-element
         <img className="hero-media-content hero-media-image" src={media.src ?? undefined} alt={media.capture} fetchPriority="high" />
-      )}
-      {hasSource && media.type === "comparison" && media.comparison && (
-        <div
-          ref={comparisonRef}
-          className="comparison-slider"
-          role="slider"
-          tabIndex={0}
-          aria-label="Before and after Aero browser comparison"
-          aria-orientation="horizontal"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(comparisonPosition)}
-          aria-valuetext={`${Math.round(100 - comparisonPosition)}% before, ${Math.round(comparisonPosition)}% after`}
-          style={comparisonStyle}
-          onPointerDown={handleComparisonPointerDown}
-          onPointerMove={handleComparisonPointerMove}
-          onPointerUp={() => { isDraggingComparison.current = false; }}
-          onPointerCancel={() => { isDraggingComparison.current = false; }}
-          onLostPointerCapture={() => { isDraggingComparison.current = false; }}
-          onKeyDown={handleComparisonKeyDown}
-        >
-          {/* eslint-disable @next/next/no-img-element */}
-          <img
-            className="comparison-image comparison-image-before"
-            src={media.comparison.before.src}
-            alt={media.comparison.before.alt}
-            fetchPriority="high"
-            draggable={false}
-          />
-          <div className="comparison-after">
-            <img
-              className="comparison-image"
-              src={media.comparison.after.src}
-              alt={media.comparison.after.alt}
-              fetchPriority="high"
-              draggable={false}
-            />
-          </div>
-          {/* eslint-enable @next/next/no-img-element */}
-          <span className="comparison-divider" aria-hidden="true">
-            <span className="comparison-handle" />
-          </span>
-        </div>
       )}
       {!hasSource && (
         <div className="media-pending">

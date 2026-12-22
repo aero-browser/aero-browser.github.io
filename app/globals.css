@@ -403,26 +403,6 @@ select:focus-visible {
   clip-path: inset(0 0 0 var(--comparison-position));
 }
 
-.comparison-label {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  z-index: 1;
-  padding: 5px 7px;
-  background: #000b;
-  color: var(--white);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.comparison-label-before {
-  right: auto;
-  left: 14px;
-}
-
 .comparison-divider {
   position: absolute;
   top: 0;

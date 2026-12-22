@@ -201,9 +201,7 @@ export default function MediaSlot() {
               fetchPriority="high"
               draggable={false}
             />
-            {comparisonPosition < 91 && <span className="comparison-label">AFTER</span>}
           </div>
-          {comparisonPosition > 9 && <span className="comparison-label comparison-label-before">BEFORE</span>}
           {/* eslint-enable @next/next/no-img-element */}
           <span className="comparison-divider" aria-hidden="true">
             <span className="comparison-handle" />

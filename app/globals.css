@@ -35,13 +35,15 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--white);
   outline-offset: 4px;
 }
@@ -633,7 +635,8 @@ select:focus-visible {
 }
 
 .waitlist-fields input:not([type="checkbox"]),
-.waitlist-fields select {
+.waitlist-fields select,
+.waitlist-fields textarea {
   width: 100%;
   min-height: 39px;
   padding: 8px 10px;
@@ -642,6 +645,27 @@ select:focus-visible {
   background: #050505;
   color: #fff;
   font-size: 13px;
+}
+
+.waitlist-fields input:not([type="checkbox"]),
+.waitlist-fields textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.waitlist-fields textarea {
+  min-height: 78px;
+  resize: vertical;
+}
+
+.waitlist-fields [aria-invalid="true"] {
+  border-color: #ffb9b9;
+}
+
+.field-error {
+  color: #ffb9b9;
+  font-size: 11px;
+  line-height: 1.45;
 }
 
 .waitlist-fields input::placeholder {
@@ -672,6 +696,12 @@ select:focus-visible {
 .form-error {
   margin: 0;
   color: #ffb9b9;
+  font-size: 11px;
+}
+
+.form-feedback {
+  margin: 0;
+  color: #ddd;
   font-size: 11px;
 }
 

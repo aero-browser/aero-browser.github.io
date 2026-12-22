@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server";
-import { insertWaitlistSubmission, WaitlistStorageError } from "../../../lib/waitlist";
+import {
+  insertWaitlistSubmission,
+  WaitlistDuplicateError,
+  WaitlistStorageError,
+  type OperatingSystem,
+} from "../../../lib/waitlist";
 
-const allowedOperatingSystems = new Set(["macOS", "Windows", "Linux", "Other"]);
+const allowedOperatingSystems = ["macOS", "Windows", "Linux", "iOS", "Android", "Other"] as const;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function isOperatingSystem(value: string): value is OperatingSystem {
+  return allowedOperatingSystems.some((candidate) => candidate === value);
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -54,38 +63,35 @@ export async function POST(request: Request) {
 
   const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
   const operatingSystem = typeof input.operatingSystem === "string" ? input.operatingSystem : "";
-  if (
-    (input.osVersion !== undefined && input.osVersion !== null && typeof input.osVersion !== "string")
-    || (input.name !== undefined && input.name !== null && typeof input.name !== "string")
-  ) {
-    return NextResponse.json({ error: "Optional fields must be strings." }, { status: 400 });
+  if (input.message !== undefined && input.message !== null && typeof input.message !== "string") {
+    return NextResponse.json({ error: "Message must be a string." }, { status: 400 });
   }
-  const rawOsVersion = typeof input.osVersion === "string" ? input.osVersion.trim() : "";
-  const rawName = typeof input.name === "string" ? input.name.trim() : "";
+  const message = typeof input.message === "string" ? input.message.trim() : "";
   if (!email || email.length > 254 || !emailPattern.test(email)) {
     return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   }
-  if (!allowedOperatingSystems.has(operatingSystem)) {
+  if (!isOperatingSystem(operatingSystem)) {
     return NextResponse.json({ error: "Choose a supported operating system." }, { status: 400 });
   }
   if (input.consent !== true) {
     return NextResponse.json({ error: "Consent is required to join the waitlist." }, { status: 400 });
   }
-  if (rawName.length > 100 || rawOsVersion.length > 40) {
-    return NextResponse.json({ error: "A submitted field is too long." }, { status: 400 });
+  if (message.length > 1000) {
+    return NextResponse.json({ error: "Message must be under 1,000 characters." }, { status: 400 });
   }
 
   try {
     await insertWaitlistSubmission({
       email,
       operatingSystem,
-      osVersion: operatingSystem === "macOS" && rawOsVersion ? rawOsVersion : null,
-      name: rawName || null,
+      message: message || null,
       consent: true,
-      source: "website",
     });
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (error) {
+    if (error instanceof WaitlistDuplicateError) {
+      return NextResponse.json({ error: "That email is already on the list." }, { status: 409 });
+    }
     console.error("Waitlist submission failed.", error);
     const message = error instanceof WaitlistStorageError
       ? "The waitlist is temporarily unavailable."

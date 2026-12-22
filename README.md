@@ -39,13 +39,14 @@ The hero image tilts and shifts slightly with mouse movement anywhere in the vie
 
 ## Waitlist storage
 
-The form submits to the same-origin `POST /api/waitlist` route. The route validates the request and uses only the Supabase anon/publishable key from server-side environment variables; it does not use or expose a service-role key.
+The website is exported as a static GitHub Pages site, so the form sends its insert directly to Supabase PostgREST with the public anon key. Only the anon key is included in the browser bundle; never use a service-role key here.
 
-1. Apply `supabase/migrations/20261221000000_waitlist.sql` to the Supabase project using the SQL editor or your normal migration workflow.
-2. Copy `.env.example` to `.env.local` and set `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
-3. Restart the Next.js server.
+1. Apply both migrations in `supabase/migrations/` to the existing Supabase project using the SQL editor or your normal migration workflow. The second migration adds the optional message, all six supported operating systems, normalized duplicate protection, and insert-only permissions; it does not create another table.
+2. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` for local development.
+3. Configure GitHub Actions repository variables with those same names for the Pages build. The anon key is designed to be public; RLS and table grants prevent public reads, updates, or deletes.
+4. Restart the Next.js development server after editing `.env.local`.
 
-The table stores email, operating system, OS version, optional name, consent, source, and a database-generated timestamp. The migration enables RLS, grants the `anon` role insert permission only, and defines no public read policy or select grant. Duplicate emails are idempotent. Verify the policy in the target Supabase project before launch; no project credentials were available in this workspace to run a live insert test.
+The existing table stores email, operating system, consent, source, and a database-generated timestamp; it now also stores an optional message. The form validates email and consent, requires a supported OS, prevents repeat clicks during submission, reports duplicates distinctly, and only shows the success state after Supabase confirms an insert. Public roles have insert permission only; no public read policy or select grant exists. Verify the applied policies in the target Supabase project before launch.
 
 ## Browser and release QA
 

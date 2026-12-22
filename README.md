@@ -17,6 +17,7 @@ Append `?assets=1` to show the hero media ID, capture description, and recommend
 
 - The supplied Aero globe artwork is copied to `public/aero/media/images/aero-globe.png` and referenced from the central manifest.
 - The real Aero font file was not included in the available assets. The stylesheet asks for the `Aero` family first and falls back to the system display face. When the licensed Aero font file is available, place it in `public/aero/fonts/` and add a local `@font-face` declaration in `app/globals.css`.
+- The hero wordmark and icon use a shared fixed grid and line box, with an em-scaled optical adjustment for consistent alignment across responsive sizes and font fallbacks.
 - `public/aero/media/images/hero-browser-before.png` and `hero-browser-after.png` are the supplied comparison screenshots. They are shown at the same size without a surrounding frame or cropping, with a draggable divider. Replace either file and update the `hero-browser-media` manifest entry as needed.
 
 ## Hero media

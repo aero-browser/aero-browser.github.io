@@ -295,7 +295,8 @@ select:focus-visible {
 }
 
 .hero-brand-lockup {
-  display: flex;
+  display: grid;
+  grid-template-columns: 0.66em max-content;
   align-items: center;
   justify-content: center;
   gap: clamp(8px, 1vw, 14px);
@@ -306,8 +307,8 @@ select:focus-visible {
   display: block;
   width: 0.66em;
   height: 0.66em;
-  flex: 0 0 auto;
   object-fit: contain;
+  /* Align the globe with the lowercase glyphs, not the font's line-box center. */
   transform: translateY(0.14em);
 }
 
@@ -330,7 +331,7 @@ select:focus-visible {
   font-size: inherit;
   font-weight: 500;
   letter-spacing: -0.08em;
-  line-height: 0.82;
+  line-height: 1;
   text-align: center;
 }
 

@@ -19,7 +19,6 @@ export default function Page() {
   return (
     <main className="landing" aria-labelledby="product-name">
       <InteractiveGrid />
-      <FeatureCredits />
       <div className="intro-reveal" aria-hidden="true">
         <Image
           className="intro-reveal-mark"
@@ -44,6 +43,7 @@ export default function Page() {
             <h1 id="product-name" className="hero-wordmark">aero.</h1>
           </div>
         </div>
+        <FeatureCredits />
         <div className="hero-media-region" style={mediaStyle}>
           <MediaSlot />
         </div>

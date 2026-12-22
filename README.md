@@ -34,7 +34,7 @@ The hero image tilts and shifts slightly with mouse movement anywhere in the vie
 
 `components/InteractiveGrid.tsx` draws the OLED-black dot grid at device pixel ratio, with an area cap for large displays. Every dot uses the same gray color and size. Pointer movement briefly translates the grid as one field and separates nearby dots without changing their color; no laser tail is drawn. The animation stops after the interaction fades; it does not run continuously. Touch and reduced-motion modes keep the static grid and disable the pointer effect.
 
-`lib/features.ts` contains the complete shuffled, uppercase feature list. `components/FeatureCredits.tsx` shows the same dot-separated list in full-height rails on both sides: the left scrolls up and the mirrored right scrolls down. The duplicated strips loop seamlessly. Reduced-motion mode replaces them with a keyboard-scrollable static list, while screen readers get one accessible list.
+`lib/features.ts` contains the complete shuffled, uppercase feature list. `components/FeatureCredits.tsx` shows the same dot-separated list in full-height rails on both sides on desktop: the left scrolls up and the mirrored right scrolls down. On mobile, those rails become horizontal crawls above and below the browser image, moving in opposite directions. Reduced-motion mode provides static, manually scrollable mobile crawls and a keyboard-scrollable desktop list; screen readers get one accessible list.
 
 ## Waitlist storage
 
